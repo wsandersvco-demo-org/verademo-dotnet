@@ -53,15 +53,14 @@ namespace Verademo.Controllers
         private string sqlAddComment = 
             "INSERT INTO comments (blabid, blabber, content, timestamp) values (@blabId, @blabber, @content, @timestamp)";
 
-        private string sqlBlabbers =
+        private string sqlBlabbersBase =
             "SELECT users.username, users.blab_name, users.created_at, "+
                 "MAX(case when listeners.listener=@username then 1 else 0 end) as subscribed, "+
                 "SUM(case when listeners.listener <> @username then 1 else 0 end) as totallisteners, "+
                 "SUM(case when listeners.status='Active' then 1 else 0 end) as totallistening "+
             "FROM users LEFT JOIN listeners ON users.username = listeners.blabber "+
             "WHERE users.username NOT IN ('admin', @username) "+
-            "GROUP BY users.username,users.blab_name, users.created_at " +
-            "ORDER BY {0}";
+            "GROUP BY users.username,users.blab_name, users.created_at ";
 
         public BlabController()
         {
@@ -275,7 +274,8 @@ namespace Verademo.Controllers
                 {
                     dbContext.Database.Connection.Open();
                     var blabbers = dbContext.Database.Connection.CreateCommand();
-                    blabbers.CommandText = string.Format(sqlBlabbers, sort);
+                    // Construct the query with the validated sort parameter
+                    blabbers.CommandText = sqlBlabbersBase + "ORDER BY " + sort;
                     blabbers.Parameters.Add(new SqlParameter("@username", username));
 
                     var blabbersResults = blabbers.ExecuteReader();

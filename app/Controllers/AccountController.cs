@@ -86,7 +86,7 @@ namespace Verademo.Controllers
                 {
                     var userDetails = LoginUser(loginViewModel.UserName, loginViewModel.Password);
 
-                    logger.Info("Entering PostLogin with target " + ReturnUrl + " and username " + loginViewModel.UserName);
+                    logger.Info("Entering PostLogin with target " + WebUtility.UrlEncode(ReturnUrl) + " and username " + WebUtility.UrlEncode(loginViewModel.UserName));
 
                     if (userDetails == null)
                     {
@@ -261,7 +261,7 @@ namespace Verademo.Controllers
         [AllowAnonymous]
         public ActionResult GetPasswordHint(string userName)
         {
-            logger.Info("Entering password-hint with username: " + userName);
+            logger.Info("Entering password-hint with username: " + WebUtility.UrlEncode(userName));
 
             if (string.IsNullOrEmpty(userName))
             {
@@ -275,15 +275,15 @@ namespace Verademo.Controllers
                     var match = dbContext.Users.FirstOrDefault(x => x.UserName == userName);
                     if (match == null)
                     {
-                        return Content("No password found for " + userName);
+                        return Content("No password found for " + WebUtility.HtmlEncode(userName));
                     }
 
                     if (match.PasswordHint == null)
                     {
-                        return Content("Username '" + userName + "' has no password hint!");
+                        return Content("Username '" + WebUtility.HtmlEncode(userName) + "' has no password hint!");
                     }
 
-                    var formatString = "Username '" + userName + "' has password: {0}";
+                    var formatString = "Username '" + WebUtility.HtmlEncode(userName) + "' has password: {0}";
                     return Content(string.Format(formatString, match.PasswordHint.Substring(0, 2) + new string('*', match.PasswordHint.Length - 2)));
                 }
             }
