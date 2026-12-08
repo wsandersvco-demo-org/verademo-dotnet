@@ -265,17 +265,18 @@ namespace Verademo.Controllers
                 };
 
                 // Default to safe value if sort parameter is not in whitelist
-                if (!validSortColumns.ContainsKey(sort))
+                string validatedSort;
+                if (!validSortColumns.TryGetValue(sort, out validatedSort))
                 {
-                    sort = "blab_name ASC";
+                    validatedSort = "blab_name ASC";
                 }
 
                 using (var dbContext = new ApplicationDbContext())
                 {
                     dbContext.Database.Connection.Open();
                     var blabbers = dbContext.Database.Connection.CreateCommand();
-                    // Construct the query with the validated sort parameter
-                    blabbers.CommandText = sqlBlabbersBase + "ORDER BY " + sort;
+                    // Construct the query with the validated sort parameter from whitelist
+                    blabbers.CommandText = sqlBlabbersBase + "ORDER BY " + validatedSort;
                     blabbers.Parameters.Add(new SqlParameter("@username", username));
 
                     var blabbersResults = blabbers.ExecuteReader();
