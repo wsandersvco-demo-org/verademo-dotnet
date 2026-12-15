@@ -10,3 +10,6 @@ veracode_static_scan:
   # create_issue: true
   # use_custom_workflow: register-build-example-one
   # artifact_file: artifact-build
+
+veracode_static_scan:
+  profile: 'profile-name-test-dotnet'
