@@ -1,1 +1,2 @@
-profile: 'profile-name-test-dotnet'
+veracode_static_scan:
+  profile: 'profile-name-test-dotnet'
